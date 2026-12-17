@@ -14,10 +14,13 @@
     "validate:seo": "node --import tsx/esm scripts/validate-seo.ts",
     "validate:production": "node --import tsx/esm scripts/validate-production.ts",
     "validate:browser": "node scripts/validate-browser.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "validate:content": "tsc --project tsconfig.test.json && node .test-dist/scripts/validate-content.js",
-    "test": "tsc --project tsconfig.test.json && node --import=./.test-dist/tests/dom-setup.js --test --test-concurrency=1 --experimental-test-isolation=none .test-dist/tests/content.test.js .test-dist/tests/browsing.test.js && node --test .test-dist/tests/pdf.test.js .test-dist/tests/seo.test.js"
+    "test": "tsc --project tsconfig.test.json && node --import=./.test-dist/tests/dom-setup.js --test --test-concurrency=1 --experimental-test-isolation=none .test-dist/tests/content.test.js .test-dist/tests/browsing.test.js && node --test .test-dist/tests/pdf.test.js .test-dist/tests/seo.test.js",
+    "prepare": "husky"
   },
   "dependencies": {
     "@react-pdf/renderer": "4.9.0",
@@ -27,7 +30,6 @@
     "shiki": "4.0.0"
   },
   "devDependencies": {
-    "axe-core": "4.14.0",
     "@fontsource/inter": "5.3.0",
     "@fontsource/roboto-mono": "5.3.0",
     "@next/eslint-plugin-next": "16.4.6",
@@ -37,10 +39,14 @@
     "@types/node": "^22.19.0",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
+    "axe-core": "4.14.0",
     "eslint": "10.14.0",
     "eslint-plugin-react-hooks": "7.1.1",
+    "husky": "9.1.7",
     "jsdom": "31.0.0",
+    "lint-staged": "17.7.0",
     "pdf-parse": "2.4.5",
+    "prettier": "3.10.3",
     "tailwindcss": "4.3.3",
     "tsx": "4.23.15",
     "typescript": "^5.9.3",

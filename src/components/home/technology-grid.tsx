@@ -23,9 +23,11 @@ export function TechnologyGrid() {
                   <span className="technology-icon">
                     <TechnologyIcon name={technology.icon} />
                   </span>
-                  {technology.status === "available"
-                    ? <Icon className="technology-card-arrow" name="arrow-up-right" />
-                    : <Badge variant="upcoming">Coming Soon</Badge>}
+                  {technology.status === "available" ? (
+                    <Icon className="technology-card-arrow" name="arrow-up-right" />
+                  ) : (
+                    <Badge variant="upcoming">Coming Soon</Badge>
+                  )}
                 </div>
                 <h3>{technology.name}</h3>
                 <p>{technology.description}</p>
@@ -34,7 +36,7 @@ export function TechnologyGrid() {
             );
 
             return technology.status === "available" ? (
-              <Link className="technology-card" href="/react" key={technology.id}>
+              <Link className="technology-card" href={`/${technology.slug}`} key={technology.id}>
                 {content}
               </Link>
             ) : (

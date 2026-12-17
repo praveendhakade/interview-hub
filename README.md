@@ -1,6 +1,6 @@
 # Interview Preparation Hub
 
-A modular, SEO-ready interview preparation platform built with Next.js App Router, TypeScript, and Tailwind CSS. The landing page is powered by a typed content engine containing 40 React interview questions across four categories.
+A modular, SEO-ready interview preparation platform built with Next.js App Router, TypeScript, and Tailwind CSS. Its typed content engine contains 40 React interview questions across four categories and 20 Node.js interview questions in a fundamentals collection.
 
 ## Requirements
 
@@ -15,6 +15,10 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). Use `Ctrl+C` to stop the development server.
+
+## Formatting and Git hooks
+
+Run `npm run format` to format supported project files with Prettier. Codex formats files after file-edit tools using the project hook in `.codex/hooks.json`; review and trust that hook with `/hooks` when Codex prompts. Husky runs lint-staged before each commit to format staged JavaScript, TypeScript, JSON, CSS, Markdown, and YAML files. The `prepare` script installs the Git hook after dependencies are installed.
 
 ## Validation
 
@@ -38,7 +42,7 @@ The content validator checks required fields and references. Tests use Node's bu
 
 ```text
 src/
-  app/                 Landing page, React/category routes, question routes, and design tokens
+  app/                 Landing page, technology/category routes, question routes, and design tokens
   components/
     common/            Shared icons, buttons, badges, and containers
     home/              Landing page sections
@@ -70,15 +74,15 @@ Page titles, descriptions, canonical paths, Open Graph cards, and Twitter/X card
 
 ## Social links
 
-Copy `.env.example` to `.env.local` for development. Configure these values in Vercel's Project Settings â†’ Environment Variables:
+Copy `.env.example` to `.env.local` for development. Configure these values in Vercel's Project Settings Ã¢â€ â€™ Environment Variables:
 
-| Variable | Required | Value and scope |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Recommended | `https://<project-name>.vercel.app` (or the chosen primary custom domain); set for Production. The Vercel production-host fallback is used if unset. |
-| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | No | The exact `content` value Google gives for HTML-tag verification of a URL-prefix property. Set for Production, then redeploy. |
-| `NEXT_PUBLIC_INSTAGRAM_URL` | No | Your full HTTPS Instagram profile URL, once available. |
-| `NEXT_PUBLIC_GITHUB_URL` | No | The repository or profile HTTPS URL, once available. |
-| `NEXT_PUBLIC_OG_IMAGE_URL` | No | An absolute HTTPS social image URL or root-relative image path. |
+| Variable                               | Required    | Value and scope                                                                                                                                      |
+| -------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                 | Recommended | `https://<project-name>.vercel.app` (or the chosen primary custom domain); set for Production. The Vercel production-host fallback is used if unset. |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | No          | The exact `content` value Google gives for HTML-tag verification of a URL-prefix property. Set for Production, then redeploy.                        |
+| `NEXT_PUBLIC_INSTAGRAM_URL`            | No          | Your full HTTPS Instagram profile URL, once available.                                                                                               |
+| `NEXT_PUBLIC_GITHUB_URL`               | No          | The repository or profile HTTPS URL, once available.                                                                                                 |
+| `NEXT_PUBLIC_OG_IMAGE_URL`             | No          | An absolute HTTPS social image URL or root-relative image path.                                                                                      |
 
 These `NEXT_PUBLIC_*` values are public and embedded into the application at build time; never store credentials in them. `.env*` files are ignored by Git except for the empty-key `.env.example` template. No Instagram URL or production domain is invented in the site configuration.
 
@@ -105,7 +109,7 @@ The container is for local and CI validation. Vercel remains the production host
 
 `.github/workflows/ci.yml` runs on pull requests targeting `main`, pushes to `main`, and manual dispatch. It installs with `npm ci`, validates content and PDFs, runs lint, typecheck, tests, Chrome/axe browser checks, builds Next.js, and builds a Docker image. The workflow has read-only repository permissions, does not receive deployment credentials, cancels superseded runs, and does not deploy to Vercel. It generates PDFs once, then skips npm's PDF pre-hooks for the unit test and Next build commands because those PDFs were already generated and validated in earlier CI steps.
 
-After pushing the repository to GitHub, protect `main` in **Settings → Branches** (or Rulesets):
+After pushing the repository to GitHub, protect `main` in **Settings â†’ Branches** (or Rulesets):
 
 - Require pull requests before merging.
 - Require the **Validate and build** CI status check.
@@ -118,9 +122,9 @@ These repository settings must be enabled by a repository administrator; they ar
 **Production URL:** pending Vercel project creation. Vercel will provide `https://<project-name>.vercel.app`; replace this placeholder in release notes after a deployment is verified. Docker remains a CI/local validation tool, not the Vercel runtime. No Vercel deployment action or token is used in GitHub Actions.
 
 1. Push this repository to GitHub, then import the repository in Vercel. Select the repository root as the Root Directory and Next.js as the framework.
-2. In Project Settings â†’ Git, set the Production Branch to `main`. Enable Preview deployments for pull requests/branches and Production deployment for `main`. Connect the GitHub integration and allow its repository access.
+2. In Project Settings Ã¢â€ â€™ Git, set the Production Branch to `main`. Enable Preview deployments for pull requests/branches and Production deployment for `main`. Connect the GitHub integration and allow its repository access.
 3. Keep the standard Next.js settings: Node.js 26.x (matching local development, CI, Docker, and the `26.x` project engine), Install Command `npm ci`, Build Command `npm run build`, and the default Next.js Output Directory. Do not set `output: "export"` or override the output directory. PDF downloads render at request time through the Node.js API route.
-4. In Settings â†’ Environment Variables, set `NEXT_PUBLIC_SITE_URL=https://<project-name>.vercel.app` for Production. Alternatively, enable automatic system environment variables and let `VERCEL_PROJECT_PRODUCTION_URL` supply the production hostname. Do not set the per-deployment `VERCEL_URL` as the canonical origin. Set the optional social URL/image variables only when their real values are known.
+4. In Settings Ã¢â€ â€™ Environment Variables, set `NEXT_PUBLIC_SITE_URL=https://<project-name>.vercel.app` for Production. Alternatively, enable automatic system environment variables and let `VERCEL_PROJECT_PRODUCTION_URL` supply the production hostname. Do not set the per-deployment `VERCEL_URL` as the canonical origin. Set the optional social URL/image variables only when their real values are known.
 5. Create a pull request targeting `main`. Wait for the independent GitHub **Validate and build** check and Vercel Preview deployment; inspect the Preview URL, then merge only after approval and passing checks. Vercel deploys `main` to Production automatically. GitHub Actions validates and builds but does not deploy.
 6. After the first production deployment completes, record the actual `.vercel.app` URL in this README. Validate it using the steps below before calling the site launched.
 
@@ -146,13 +150,13 @@ npm run validate:seo
 npm run validate:browser
 ```
 
-The production script checks all 40 question routes, four category routes, search/category filtering, all 45 PDFs (HTTP status, content type, and PDF signature), canonical origins, sitemap entries, `robots.txt`, and `/api/health`. The SEO audit checks page metadata and structured data. The browser audit checks navigation/theme keyboard behavior, WCAG A/AA, and overflow at 375, 768, 1024, and 1440 pixels. Also manually confirm the homepage technology cards, code highlighting/copy controls, follow-up disclosures, and related-question links in the deployment.
+The production script checks all 60 question routes, five category routes, search/category filtering, all 66 PDFs (HTTP status, content type, and PDF signature), canonical origins, sitemap entries, `robots.txt`, and `/api/health`. The SEO audit checks page metadata and structured data. The browser audit checks navigation/theme keyboard behavior, WCAG A/AA, and overflow at 375, 768, 1024, and 1440 pixels. Also manually confirm the homepage technology cards, code highlighting/copy controls, follow-up disclosures, and related-question links in the deployment.
 
 Record the results and timestamp in the release notes. A local or Preview result does not verify the production deployment. Check the Vercel deployment's build and runtime logs for errors; verify every smoke-check endpoint returns successfully before declaring launch.
 
 ### Optional custom domain
 
-The free `.vercel.app` domain is sufficient initially. If you later choose a custom domain, add it in Vercel Project Settings â†’ Domains, follow the exact DNS records Vercel displays at your DNS provider, complete ownership verification, and wait for HTTPS provisioning. Choose the primary domain in Vercel, update Production `NEXT_PUBLIC_SITE_URL` to its HTTPS origin, redeploy, and rerun the production smoke, SEO, and browser checks. Do not change DNS until a domain is selected and you explicitly authorize the change.
+The free `.vercel.app` domain is sufficient initially. If you later choose a custom domain, add it in Vercel Project Settings Ã¢â€ â€™ Domains, follow the exact DNS records Vercel displays at your DNS provider, complete ownership verification, and wait for HTTPS provisioning. Choose the primary domain in Vercel, update Production `NEXT_PUBLIC_SITE_URL` to its HTTPS origin, redeploy, and rerun the production smoke, SEO, and browser checks. Do not change DNS until a domain is selected and you explicitly authorize the change.
 
 ### Google Search Console
 

@@ -1,0 +1,11 @@
+.next/
+.test-dist/
+node_modules/
+out/
+build/
+coverage/
+.husky/_/
+public/downloads/
+package-lock.json
+next-env.d.ts
+*.tsbuildinfo

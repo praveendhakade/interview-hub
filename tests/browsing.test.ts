@@ -17,7 +17,7 @@ afterEach(() => cleanup());
 describe("question browsing", () => {
   it("lists all questions and resolves every static question route", () => {
     const questions = getFilteredQuestions({});
-    assert.equal(questions.length, 40);
+    assert.equal(questions.length, 60);
     assert.ok(questions.every((question) => getQuestionBySlug(question.slug) === question));
   });
 
@@ -39,18 +39,27 @@ describe("question browsing", () => {
     render(createElement(QuestionCard, { question }));
     assert.ok(screen.getByRole("heading", { name: question.title }));
     assert.ok(screen.getByText(question.shortAnswer));
-    assert.equal(screen.getByRole("link", { name: /view answer/i }).getAttribute("href"), `/questions/${question.slug}`);
+    assert.equal(
+      screen.getByRole("link", { name: /view answer/i }).getAttribute("href"),
+      `/questions/${question.slug}`,
+    );
   });
 
   it("handles invalid question slugs and generates stable route paths", () => {
     assert.equal(getQuestionBySlug("not-a-question"), undefined);
     assert.equal(getQuestionUrl("what-is-react"), "/questions/what-is-react");
     assert.equal(getCategoryUrl("architecture"), "/react/architecture-optimization");
+    assert.equal(getCategoryUrl("nodejs-fundamentals"), "/nodejs/runtime-fundamentals");
     assert.equal(getCategoryUrl("missing"), "/react");
   });
 
   it("renders category navigation links to the existing category slugs", () => {
-    render(createElement(CategoryNavigation, { categories: getAllCategories(), activeCategoryId: "hooks" }));
+    render(
+      createElement(CategoryNavigation, {
+        categories: getAllCategories().filter((category) => category.technologyId === "react"),
+        activeCategoryId: "hooks",
+      }),
+    );
     const navigation = screen.getByRole("navigation", { name: "React question categories" });
     assert.equal(navigation.querySelectorAll("a").length, 5);
     assert.equal(screen.getByRole("link", { name: "React Hooks Deep Dive" }).getAttribute("href"), "/react/hooks");
@@ -76,7 +85,9 @@ describe("question browsing", () => {
 
   it("copies code through the accessible copy button", async () => {
     let copiedText = "";
-    const writeText = async (text: string) => { copiedText = text; };
+    const writeText = async (text: string) => {
+      copiedText = text;
+    };
     const user = userEvent.setup();
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
     render(createElement(CodeCopyButton, { code: "const answer = 42;" }));

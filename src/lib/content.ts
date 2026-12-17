@@ -1,9 +1,10 @@
 import type { Difficulty, InterviewQuestion } from "../types/question";
 import type { Category, Technology } from "../types/technology";
 import { reactQuestions } from "../content/react";
+import { nodejsQuestions } from "../content/nodejs";
 import { technologies } from "../content/technologies";
 
-const questions: readonly InterviewQuestion[] = reactQuestions;
+const questions: readonly InterviewQuestion[] = [...reactQuestions, ...nodejsQuestions];
 const questionsById = new Map(questions.map((question) => [question.id, question]));
 const questionsBySlug = new Map(questions.map((question) => [question.slug, question]));
 const allCategories: readonly Category[] = technologies.flatMap((technology) => technology.categories);

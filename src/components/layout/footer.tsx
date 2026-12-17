@@ -4,7 +4,15 @@ import { Container } from "@/components/common/ui";
 import { siteConfig } from "@/config/site";
 import { getAllTechnologies } from "@/lib/content";
 
-function SocialLink({ href, label, icon }: { href?: string; label: string; icon: "instagram" | "github" | "linkedin" }) {
+function SocialLink({
+  href,
+  label,
+  icon,
+}: {
+  href?: string;
+  label: string;
+  icon: "instagram" | "github" | "linkedin";
+}) {
   if (!href) {
     return <span className="not-configured">{label} · not configured</span>;
   }
@@ -30,8 +38,7 @@ export function Footer() {
               <span>{siteConfig.name}</span>
             </Link>
             <p className="footer-description">
-              Clear, practical preparation for the conversations that move your
-              developer career forward.
+              Clear, practical preparation for the conversations that move your developer career forward.
             </p>
           </div>
 
@@ -49,15 +56,15 @@ export function Footer() {
           <div className="footer-column">
             <h2>Technologies</h2>
             <div className="footer-links">
-              {getAllTechnologies().map((technology) => (
+              {getAllTechnologies().map((technology) =>
                 technology.status === "available" ? (
-                  <Link href="/react" key={technology.id}>
+                  <Link href={`/${technology.slug}`} key={technology.id}>
                     {technology.name}
                   </Link>
                 ) : (
                   <span key={technology.name}>{technology.name} · soon</span>
-                )
-              ))}
+                ),
+              )}
             </div>
           </div>
 
@@ -72,7 +79,9 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <p>© {new Date().getFullYear()} {siteConfig.name}. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
+          </p>
           <p>Made for curious developers.</p>
         </div>
       </Container>

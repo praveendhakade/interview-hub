@@ -1,5 +1,6 @@
 import type { Technology } from "../types/technology";
 import { reactCategories } from "./react";
+import { nodejsCategories } from "./nodejs";
 
 export const technologies: readonly Technology[] = [
   {
@@ -35,8 +36,8 @@ export const technologies: readonly Technology[] = [
     slug: "nodejs",
     description: "Runtime concepts, APIs, and backend fundamentals.",
     icon: "node",
-    status: "coming-soon",
-    categories: [],
+    status: "available",
+    categories: nodejsCategories,
   },
   {
     id: "nextjs",

@@ -13,12 +13,14 @@ const routes = [
   "/react/hooks",
   "/react/advanced",
   "/react/architecture-optimization",
+  "/nodejs",
+  "/nodejs/runtime-fundamentals",
   "/questions/what-is-react",
 ];
 const widths = [375, 768, 1024, 1440];
-const chromePath = process.env.CHROME_PATH ?? (process.platform === "win32"
-  ? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
-  : "google-chrome");
+const chromePath =
+  process.env.CHROME_PATH ??
+  (process.platform === "win32" ? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" : "google-chrome");
 const externalBaseUrl = process.env.BROWSER_BASE_URL ? new URL(process.env.BROWSER_BASE_URL).origin : undefined;
 const axeSource = await readFile(resolve(project, "node_modules/axe-core/axe.min.js"), "utf8");
 const standaloneRoot = resolve(project, ".next/standalone");
@@ -54,16 +56,22 @@ async function waitFor(check, label, timeout = 30_000) {
 const appPort = externalBaseUrl ? undefined : await getPort();
 const debugPort = await getPort();
 const profile = await mkdtemp(join(tmpdir(), "interview-hub-browser-"));
-const server = externalBaseUrl ? undefined : spawn(process.execPath, [resolve(project, ".next/standalone/server.js")], {
-  cwd: project,
-  windowsHide: true,
-  stdio: ["ignore", "pipe", "pipe"],
-  env: { ...process.env, PORT: String(appPort), HOSTNAME: "127.0.0.1" },
-});
+const server = externalBaseUrl
+  ? undefined
+  : spawn(process.execPath, [resolve(project, ".next/standalone/server.js")], {
+      cwd: project,
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, PORT: String(appPort), HOSTNAME: "127.0.0.1" },
+    });
 const appBaseUrl = externalBaseUrl ?? `http://127.0.0.1:${appPort}`;
 let serverOutput = "";
-server?.stdout.on("data", (chunk) => { serverOutput += chunk.toString(); });
-server?.stderr.on("data", (chunk) => { serverOutput += chunk.toString(); });
+server?.stdout.on("data", (chunk) => {
+  serverOutput += chunk.toString();
+});
+server?.stderr.on("data", (chunk) => {
+  serverOutput += chunk.toString();
+});
 
 let chrome;
 let socket;
@@ -77,10 +85,19 @@ try {
     await waitFor(async () => (await fetch(`${appBaseUrl}/react`)).ok, "the production deployment");
   }
 
-  chrome = spawn(chromePath, [
-    "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
-    `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, "about:blank",
-  ], { windowsHide: true, stdio: "ignore" });
+  chrome = spawn(
+    chromePath,
+    [
+      "--headless=new",
+      "--no-sandbox",
+      "--disable-gpu",
+      "--disable-dev-shm-usage",
+      `--remote-debugging-port=${debugPort}`,
+      `--user-data-dir=${profile}`,
+      "about:blank",
+    ],
+    { windowsHide: true, stdio: "ignore" },
+  );
   const browserInfo = await waitFor(async () => {
     const response = await fetch(`http://127.0.0.1:${debugPort}/json/version`);
     return response.ok ? response.json() : undefined;
@@ -112,7 +129,9 @@ try {
   function send(method, params = {}) {
     const id = ++nextId;
     socket.send(JSON.stringify({ id, method, params }));
-    return new Promise((resolveCommand, rejectCommand) => pending.set(id, { resolve: resolveCommand, reject: rejectCommand }));
+    return new Promise((resolveCommand, rejectCommand) =>
+      pending.set(id, { resolve: resolveCommand, reject: rejectCommand }),
+    );
   }
 
   await send("Page.enable");
@@ -123,7 +142,10 @@ try {
   async function navigate(path) {
     const loaded = new Promise((resolveLoad) => loadListeners.push(resolveLoad));
     await send("Page.navigate", { url: `${appBaseUrl}${path}` });
-    await Promise.race([loaded, new Promise((_, reject) => setTimeout(() => reject(new Error(`Page load timed out: ${path}`)), 15_000))]);
+    await Promise.race([
+      loaded,
+      new Promise((_, reject) => setTimeout(() => reject(new Error(`Page load timed out: ${path}`)), 15_000)),
+    ]);
   }
 
   async function evaluate(expression) {
@@ -142,7 +164,11 @@ try {
         probe: (() => { const element = document.querySelector('.guide-download'); if (!element) return undefined; const style = getComputedStyle(element); return { theme: document.documentElement.dataset.theme, color: style.color, background: style.backgroundColor, opacity: style.opacity, css: [...document.styleSheets].map((sheet) => sheet.href) }; })(),
       }));
     })()`);
-    assert.deepEqual(accessibility, [], `${route} at ${width}px has WCAG A/AA accessibility violations: ${JSON.stringify(accessibility)}`);
+    assert.deepEqual(
+      accessibility,
+      [],
+      `${route} at ${width}px has WCAG A/AA accessibility violations: ${JSON.stringify(accessibility)}`,
+    );
     accessibilityPages += 1;
   }
 
@@ -154,7 +180,12 @@ try {
     await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 900, deviceScaleFactor: 1, mobile: true });
     await auditAccessibility(route, 375);
     for (const width of widths) {
-      await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
+      await send("Emulation.setDeviceMetricsOverride", {
+        width,
+        height: 900,
+        deviceScaleFactor: 1,
+        mobile: width < 600,
+      });
       const layout = await evaluate(`(() => ({
         viewport: innerWidth,
         document: document.documentElement.scrollWidth,
@@ -162,7 +193,10 @@ try {
         h1: Boolean(document.querySelector('main h1')),
         missingImageAlt: Boolean(document.querySelector('img:not([alt])')),
       }))()`);
-      assert.ok(layout.document <= width + 1 && layout.body <= width + 1, `${route} has horizontal overflow at ${width}px: ${JSON.stringify(layout)}`);
+      assert.ok(
+        layout.document <= width + 1 && layout.body <= width + 1,
+        `${route} has horizontal overflow at ${width}px: ${JSON.stringify(layout)}`,
+      );
       assert.equal(layout.h1, true, `${route} has a main heading at ${width}px`);
       assert.equal(layout.missingImageAlt, false, `${route} images have alt text`);
       measurements += 1;
@@ -171,7 +205,9 @@ try {
 
   await navigate("/");
   await evaluate("new Promise((resolve) => setTimeout(resolve, 250))");
-  const darkTheme = await evaluate(`(() => { document.querySelector('.header-actions .icon-button').click(); return document.documentElement.dataset.theme; })()`);
+  const darkTheme = await evaluate(
+    `(() => { document.querySelector('.header-actions .icon-button').click(); return document.documentElement.dataset.theme; })()`,
+  );
   assert.equal(darkTheme, "dark", "theme toggle switches to dark mode");
   await evaluate("new Promise((resolve) => setTimeout(resolve, 300))");
   await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 900, deviceScaleFactor: 1, mobile: true });
@@ -194,7 +230,9 @@ try {
   })()`);
   assert.equal(escapeClosed, true, "Escape closes mobile navigation and returns focus");
 
-  console.log(`Browser checks passed: ${routes.length} primary routes × ${widths.join(", ")}px (${measurements} layout measurements); axe WCAG 2.2 A/AA passed on ${accessibilityPages} routes; mobile navigation keyboard interaction passed.`);
+  console.log(
+    `Browser checks passed: ${routes.length} primary routes × ${widths.join(", ")}px (${measurements} layout measurements); axe WCAG 2.2 A/AA passed on ${accessibilityPages} routes; mobile navigation keyboard interaction passed.`,
+  );
 } catch (error) {
   console.error(error);
   if (serverOutput) console.error(serverOutput);
@@ -203,11 +241,17 @@ try {
   socket?.close();
   if (chrome && chrome.exitCode === null) {
     chrome.kill();
-    await Promise.race([new Promise((done) => chrome.once("exit", done)), new Promise((done) => setTimeout(done, 5_000))]);
+    await Promise.race([
+      new Promise((done) => chrome.once("exit", done)),
+      new Promise((done) => setTimeout(done, 5_000)),
+    ]);
   }
   if (server && server.exitCode === null) {
     server.kill();
-    await Promise.race([new Promise((done) => server.once("exit", done)), new Promise((done) => setTimeout(done, 5_000))]);
+    await Promise.race([
+      new Promise((done) => server.once("exit", done)),
+      new Promise((done) => setTimeout(done, 5_000)),
+    ]);
   }
   await rm(profile, { recursive: true, force: true });
 }

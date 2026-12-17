@@ -16,9 +16,9 @@ import {
 import { validateContent } from "../src/lib/content-validation";
 
 describe("content utilities", () => {
-  it("exposes all 40 questions through a stable lookup", () => {
+  it("exposes all 60 questions through a stable lookup", () => {
     const questions = getAllQuestions();
-    assert.equal(questions.length, 40);
+    assert.equal(questions.length, 60);
     assert.ok(questions.every((question) => getQuestionById(question.id) === question));
   });
 
@@ -34,6 +34,7 @@ describe("content utilities", () => {
     assert.equal(getQuestionsByCategory("fundamentals").length, 10);
     assert.equal(getQuestionsByCategory("unknown").length, 0);
     assert.equal(getQuestionsByTechnology("react").length, 40);
+    assert.equal(getQuestionsByTechnology("nodejs").length, 20);
     assert.equal(getQuestionsByTechnology("javascript").length, 0);
     assert.equal(getQuestionCountByCategory("hooks"), 10);
   });

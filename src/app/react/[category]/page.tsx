@@ -5,7 +5,9 @@ import { getAllCategories, getCategoryBySlug } from "@/lib/content";
 import { createPageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
-  return getAllCategories().map((category) => ({ category: category.slug }));
+  return getAllCategories()
+    .filter((category) => category.technologyId === "react")
+    .map((category) => ({ category: category.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ category: string }> }): Promise<Metadata> {

@@ -1,0 +1,18 @@
+{
+  "description": "Format edited source files after Codex file changes.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.codex/hooks/format_changed_files.mjs\"",
+            "commandWindows": "node .codex/hooks/format_changed_files.mjs",
+            "statusMessage": "Formatting changed files"
+          }
+        ]
+      }
+    ]
+  }
+}

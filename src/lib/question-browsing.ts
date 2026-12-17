@@ -1,5 +1,5 @@
 import type { Difficulty, InterviewQuestion } from "../types/question";
-import { getAllQuestions, getCategoryById, searchQuestions } from "./content";
+import { getAllQuestions, getCategoryById, getTechnologyBySlug, searchQuestions } from "./content";
 
 export type QuestionFilters = {
   query?: string;
@@ -7,11 +7,15 @@ export type QuestionFilters = {
   difficulty?: Difficulty | "";
 };
 
-export function getFilteredQuestions({ query = "", categoryId = "", difficulty = "" }: QuestionFilters): InterviewQuestion[] {
+export function getFilteredQuestions({
+  query = "",
+  categoryId = "",
+  difficulty = "",
+}: QuestionFilters): InterviewQuestion[] {
   const results = query.trim() ? searchQuestions(query) : getAllQuestions();
-  return results.filter((question) =>
-    (!categoryId || question.categoryId === categoryId)
-    && (!difficulty || question.difficulty === difficulty),
+  return results.filter(
+    (question) =>
+      (!categoryId || question.categoryId === categoryId) && (!difficulty || question.difficulty === difficulty),
   );
 }
 
@@ -21,5 +25,6 @@ export function getQuestionUrl(slug: string): string {
 
 export function getCategoryUrl(categoryId: string): string {
   const category = getCategoryById(categoryId);
-  return category ? `/react/${category.slug}` : "/react";
+  const technology = category ? getTechnologyBySlug(category.technologyId) : undefined;
+  return category && technology ? `/${technology.slug}/${category.slug}` : "/react";
 }

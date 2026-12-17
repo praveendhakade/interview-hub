@@ -1,4 +1,4 @@
-import { getAllCategories, getAllQuestions } from "./content";
+import { getAllCategories, getAllQuestions, getTechnologyBySlug } from "./content";
 import type { Category } from "../types/technology";
 import type { InterviewQuestion } from "../types/question";
 
@@ -12,11 +12,16 @@ export type PdfTarget = {
 };
 
 export function getQuestionPdfFilename(slug: string): string {
-  return `react-question-${slug}.pdf`;
+  const question = getAllQuestions().find((item) => item.slug === slug);
+  const category = question && getAllCategories().find((item) => item.id === question.categoryId);
+  const technology = category && getTechnologyBySlug(category.technologyId);
+  return `${technology?.slug ?? "react"}-question-${slug}.pdf`;
 }
 
 export function getCategoryPdfFilename(slug: string): string {
-  return `react-${slug}.pdf`;
+  const category = getAllCategories().find((item) => item.slug === slug);
+  const technology = category && getTechnologyBySlug(category.technologyId);
+  return `${technology?.slug ?? "react"}-${slug}.pdf`;
 }
 
 export const COMPLETE_GUIDE_FILENAME = "react-interview-preparation-guide.pdf";
@@ -40,7 +45,8 @@ export function createPdfManifest(
   for (const question of questions) {
     if (questionById.has(question.id)) throw new Error(`Duplicate question id in PDF source: ${question.id}`);
     if (questionSlugs.has(question.slug)) throw new Error(`Duplicate question slug in PDF source: ${question.slug}`);
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(question.slug)) throw new Error(`Invalid question slug for PDF filename: ${question.slug}`);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(question.slug))
+      throw new Error(`Invalid question slug for PDF filename: ${question.slug}`);
     questionById.set(question.id, question);
     questionSlugs.add(question.slug);
   }
@@ -57,7 +63,8 @@ export function createPdfManifest(
 
   for (const category of categories) {
     if (categorySlugs.has(category.slug)) throw new Error(`Duplicate category slug in PDF source: ${category.slug}`);
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(category.slug)) throw new Error(`Invalid category slug for PDF filename: ${category.slug}`);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(category.slug))
+      throw new Error(`Invalid category slug for PDF filename: ${category.slug}`);
     categorySlugs.add(category.slug);
     const categoryQuestions = category.questionIds.map((id) => {
       const question = questionById.get(id);
@@ -76,16 +83,19 @@ export function createPdfManifest(
     });
   }
 
+  const reactQuestions = questions.filter((question) => question.technologyId === "react");
+  const reactCategories = categories.filter((category) => category.technologyId === "react");
   targets.push({
     kind: "complete",
     fileName: COMPLETE_GUIDE_FILENAME,
     title: "Complete React Interview Preparation Guide",
     subtitle: "A practical collection of React concepts, interview answers, code examples, and follow-up questions.",
-    questions,
-    categories,
+    questions: reactQuestions,
+    categories: reactCategories,
   });
 
   const uniqueFiles = new Set(targets.map((target) => target.fileName));
-  if (uniqueFiles.size !== targets.length) throw new Error("PDF filename collision detected in the generated manifest.");
+  if (uniqueFiles.size !== targets.length)
+    throw new Error("PDF filename collision detected in the generated manifest.");
   return targets;
 }
